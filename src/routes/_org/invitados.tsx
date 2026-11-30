@@ -14,7 +14,7 @@ const householdsQuery = (weddingId: string) =>
       unwrap(
         await supabase
           .from('households')
-          .select('*, guests(*)')
+          .select('*, guests!guests_household_id_fkey(*)')
           .eq('wedding_id', weddingId)
           .order('name')
           .order('created_at', { referencedTable: 'guests' }),
@@ -91,6 +91,13 @@ function HouseholdCard({ household, onChange }: { household: HouseholdWithGuests
     mutationFn: async () => unwrap(await supabase.from('households').delete().eq('id', household.id)),
     onSuccess: onChange,
   })
+  const setLeader = useMutation({
+    mutationFn: async (guestId: string | null) =>
+      unwrap(await supabase.from('households').update({ leader_guest_id: guestId }).eq('id', household.id)),
+    onSuccess: onChange,
+  })
+  // Only someone who can sign in can lead.
+  const candidates = household.guests.filter((g) => g.email && !g.is_child)
 
   return (
     <article className="card">
@@ -108,7 +115,25 @@ function HouseholdCard({ household, onChange }: { household: HouseholdWithGuests
           </button>
         </div>
       </header>
-      <MutationError error={remove.error} />
+      <label className="inline small">
+        Responsable del grupo
+        <select
+          value={household.leader_guest_id ?? ''}
+          disabled={setLeader.isPending}
+          onChange={(e) => setLeader.mutate(e.target.value || null)}
+        >
+          <option value="">Nadie (cada uno responde por sí mismo)</option>
+          {candidates.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.first_name} {g.last_name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {candidates.length === 0 && (
+        <p className="muted small">Para elegir responsable, añade a un adulto con correo.</p>
+      )}
+      <MutationError error={remove.error ?? setLeader.error} />
       {adding && (
         <GuestForm
           household={household}
@@ -120,7 +145,7 @@ function HouseholdCard({ household, onChange }: { household: HouseholdWithGuests
       )}
       <ul className="list">
         {household.guests.map((g) => (
-          <GuestRow key={g.id} guest={g} onChange={onChange} />
+          <GuestRow key={g.id} guest={g} isLeader={g.id === household.leader_guest_id} onChange={onChange} />
         ))}
       </ul>
     </article>
@@ -168,7 +193,7 @@ function GuestForm({ household, onDone }: { household: Household; onDone: () => 
   )
 }
 
-function GuestRow({ guest, onChange }: { guest: Guest; onChange: () => Promise<void> }) {
+function GuestRow({ guest, isLeader, onChange }: { guest: Guest; isLeader: boolean; onChange: () => Promise<void> }) {
   // Organisers can record answers given by phone, for guests without an account.
   const setRsvp = useMutation({
     mutationFn: async (status: RsvpStatus) =>
@@ -200,11 +225,13 @@ function GuestRow({ guest, onChange }: { guest: Guest; onChange: () => Promise<v
   return (
     <li className="row spread">
       <div>
-        <strong>{name}</strong> {guest.is_child && <span className="tag">niño/a</span>}
+        <strong>{name}</strong> {isLeader && <span className="tag ok">responsable</span>}{' '}
+        {guest.is_child && <span className="tag">niño/a</span>}
         <div className="muted small">
           {guest.email ?? 'sin correo'}
           {guest.dietary_notes && ` · 🍽 ${guest.dietary_notes}`}
           {guest.invited_at && ' · invitación enviada'}
+          {guest.terms_accepted_at && ' · condiciones aceptadas'}
         </div>
         <MutationError error={setRsvp.error ?? remove.error ?? invite.error} />
       </div>

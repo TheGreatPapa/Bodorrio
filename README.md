@@ -11,13 +11,22 @@ tareas y eventos/lugares. La interfaz está en español.
 | Quién | Cómo entra | Qué ve |
 | --- | --- | --- |
 | Organizadores (los novios) | Cuenta creada a mano en Supabase; luego crean la boda en `/nueva-boda` | Todo lo de su boda |
-| Invitados | Invitación por correo desde la pantalla de Invitados (Edge Function `invite-guest`) | Nombre y fecha de la boda, eventos marcados como visibles, y su propia familia/grupo para confirmar asistencia |
+| Invitados | Invitación por correo desde la pantalla de Invitados (Edge Function `invite-guest`) | Tras aceptar las condiciones: nombre y fecha de la boda, eventos marcados como visibles y su propia respuesta |
+| Responsable de grupo | Un invitado elegido por los organizadores | Lo mismo, más todas las personas de su grupo, y puede responder por ellas |
 | Cualquier otro | — | Nada |
 
 Las reglas viven en la base de datos (RLS), no en el frontend:
 `supabase/migrations/`. Los invitados no pueden modificar filas directamente;
 la confirmación pasa por la función `submit_rsvp`, que solo toca los campos de
-RSVP y solo de su propia familia/grupo.
+RSVP, y solo de uno mismo o del grupo que se lidera.
+
+**Condiciones.** Hasta aceptar las condiciones (`src/lib/terms.ts`), un
+invitado solo ve el nombre y la fecha de la boda. Las condiciones explican que
+la persona responsable del grupo ve las respuestas y alergias del grupo. El
+texto es un **borrador**: rellena `ORGANISER_CONTACT` y haz que lo revise
+alguien con criterio legal antes de invitar a nadie. Si cambias el texto, sube
+`TERMS_VERSION` y todos tendrán que aceptarlo de nuevo (la app lo exige; la
+base de datos solo exige haber aceptado alguna versión).
 
 Todas las tablas llevan `wedding_id` para poder pasar a varias bodas más
 adelante sin migrar datos.
@@ -32,11 +41,20 @@ adelante sin migrar datos.
    npx supabase link --project-ref TU_PROJECT_REF
    npx supabase db push
    ```
-2. **SMTP propio (obligatorio para invitar).** El correo integrado de Supabase
-   solo envía a miembros de tu equipo de Supabase y como mucho 2 correos por
-   hora. Configura un proveedor (Resend, Brevo, SES…) en
-   *Authentication → Emails → SMTP Settings*. Aun así el límite por defecto es
-   30 correos/hora: invita por tandas o súbelo en *Authentication → Rate Limits*.
+2. **Correo con Resend (obligatorio para invitar).** El correo integrado de
+   Supabase solo envía a miembros de tu equipo de Supabase y como mucho 2
+   correos por hora.
+   1. En Resend, verifica un dominio propio (registros DNS). Sin dominio
+      verificado Resend solo envía a tu propia dirección.
+   2. Crea una API key con permiso solo de envío.
+   3. En Supabase, *Authentication → Emails → SMTP Settings*: host
+      `smtp.resend.com`, puerto `465`, usuario `resend`, contraseña = la API key,
+      remitente `no-responder@TU-DOMINIO`.
+   4. El límite por defecto de Supabase con SMTP propio es 30 correos/hora, y
+      el plan gratuito de Resend tiene cupo diario: invita por tandas o sube el
+      límite en *Authentication → Rate Limits*.
+   5. Traduce las plantillas *Invite user* y *Magic link* al español en
+      *Authentication → Emails → Templates*.
 3. *Authentication → Sign In / Providers*: desactiva **Allow new users to sign up**.
    Las cuentas solo existen por invitación.
 4. *Authentication → URL Configuration*: pon la URL de Vercel como Site URL y
@@ -81,4 +99,4 @@ redirige todas las rutas a `index.html` (necesario en una SPA).
   se decidirá por flujo concreto.
 - Imágenes (Storage): todavía no se usan.
 - Un correo por persona invitada: los niños o mayores sin correo los confirma
-  quien tenga cuenta en su familia/grupo, o los organizadores a mano.
+  la persona responsable del grupo, o los organizadores a mano.

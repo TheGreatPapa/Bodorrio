@@ -33,6 +33,8 @@ export type Household = {
   wedding_id: string
   name: string
   notes: string | null
+  /** Guest who leads the party: sees and answers for everyone in it. */
+  leader_guest_id: string | null
   created_at: string
 }
 
@@ -50,6 +52,8 @@ export type Guest = {
   rsvp_responded_at: string | null
   user_id: string | null
   invited_at: string | null
+  terms_version: string | null
+  terms_accepted_at: string | null
   created_at: string
 }
 
@@ -123,7 +127,19 @@ export type Database = {
     Tables: {
       weddings: Table<Wedding, 'name'>
       wedding_members: Table<WeddingMember, 'wedding_id' | 'user_id'>
-      households: Table<Household, 'wedding_id' | 'name'>
+      households: Table<
+        Household,
+        'wedding_id' | 'name',
+        [
+          {
+            foreignKeyName: 'households_leader_guest_id_fkey'
+            columns: ['leader_guest_id']
+            isOneToOne: false
+            referencedRelation: 'guests'
+            referencedColumns: ['id']
+          },
+        ]
+      >
       guests: Table<
         Guest,
         'wedding_id' | 'household_id' | 'first_name',
@@ -166,7 +182,8 @@ export type Database = {
       }
       is_wedding_member: { Args: { p_wedding_id: string }; Returns: boolean }
       is_wedding_guest: { Args: { p_wedding_id: string }; Returns: boolean }
-      my_household_ids: { Args: Record<string, never>; Returns: string[] }
+      my_led_household_ids: { Args: Record<string, never>; Returns: string[] }
+      accept_terms: { Args: { p_version: string }; Returns: undefined }
     }
     Enums: {
       member_role: MemberRole

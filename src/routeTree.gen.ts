@@ -14,6 +14,7 @@ import { Route as InvitadoRouteImport } from './routes/_invitado'
 import { Route as OrgRouteImport } from './routes/_org'
 import { Route as AccesoRouteImport } from './routes/acceso'
 import { Route as BienvenidaRouteImport } from './routes/bienvenida'
+import { Route as CondicionesRouteImport } from './routes/condiciones'
 import { Route as NuevaBodaRouteImport } from './routes/nueva-boda'
 import { Route as InvitadoMiBodaRouteImport } from './routes/_invitado/mi-boda'
 import { Route as OrgEventosRouteImport } from './routes/_org/eventos'
@@ -43,6 +44,11 @@ const AccesoRoute = AccesoRouteImport.update({
 const BienvenidaRoute = BienvenidaRouteImport.update({
   id: '/bienvenida',
   path: '/bienvenida',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CondicionesRoute = CondicionesRouteImport.update({
+  id: '/condiciones',
+  path: '/condiciones',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NuevaBodaRoute = NuevaBodaRouteImport.update({
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
   '/bienvenida': typeof BienvenidaRoute
+  '/condiciones': typeof CondicionesRoute
   '/nueva-boda': typeof NuevaBodaRoute
   '/mi-boda': typeof InvitadoMiBodaRoute
   '/eventos': typeof OrgEventosRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/acceso': typeof AccesoRoute
   '/bienvenida': typeof BienvenidaRoute
+  '/condiciones': typeof CondicionesRoute
   '/nueva-boda': typeof NuevaBodaRoute
   '/mi-boda': typeof InvitadoMiBodaRoute
   '/eventos': typeof OrgEventosRoute
@@ -112,6 +120,7 @@ export interface FileRoutesById {
   '/_org': typeof OrgRouteWithChildren
   '/acceso': typeof AccesoRoute
   '/bienvenida': typeof BienvenidaRoute
+  '/condiciones': typeof CondicionesRoute
   '/nueva-boda': typeof NuevaBodaRoute
   '/_invitado/mi-boda': typeof InvitadoMiBodaRoute
   '/_org/eventos': typeof OrgEventosRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acceso'
     | '/bienvenida'
+    | '/condiciones'
     | '/nueva-boda'
     | '/mi-boda'
     | '/eventos'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/'
     | '/acceso'
     | '/bienvenida'
+    | '/condiciones'
     | '/nueva-boda'
     | '/mi-boda'
     | '/eventos'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/_org'
     | '/acceso'
     | '/bienvenida'
+    | '/condiciones'
     | '/nueva-boda'
     | '/_invitado/mi-boda'
     | '/_org/eventos'
@@ -167,6 +179,7 @@ export interface RootRouteChildren {
   OrgRoute: typeof OrgRouteWithChildren
   AccesoRoute: typeof AccesoRoute
   BienvenidaRoute: typeof BienvenidaRoute
+  CondicionesRoute: typeof CondicionesRoute
   NuevaBodaRoute: typeof NuevaBodaRoute
 }
 
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/bienvenida'
       fullPath: '/bienvenida'
       preLoaderRoute: typeof BienvenidaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/condiciones': {
+      id: '/condiciones'
+      path: '/condiciones'
+      fullPath: '/condiciones'
+      preLoaderRoute: typeof CondicionesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nueva-boda': {
@@ -295,6 +315,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrgRoute: OrgRouteWithChildren,
   AccesoRoute: AccesoRoute,
   BienvenidaRoute: BienvenidaRoute,
+  CondicionesRoute: CondicionesRoute,
   NuevaBodaRoute: NuevaBodaRoute,
 }
 export const routeTree = rootRouteImport

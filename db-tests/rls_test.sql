@@ -4,7 +4,8 @@ insert into auth.users values
  ('00000000-0000-0000-0000-00000000000b','g1@x'),
  ('00000000-0000-0000-0000-00000000000c','g2@x'),
  ('00000000-0000-0000-0000-00000000000d','outsider@x'),
- ('00000000-0000-0000-0000-00000000000e','owner2@x');
+ ('00000000-0000-0000-0000-00000000000e','owner2@x'),
+ ('00000000-0000-0000-0000-00000000000f','carla@x');
 
 create or replace function pg_temp.as_user(u text) returns void language plpgsql as $$
 begin perform set_config('request.jwt.claim.sub', u, false); execute 'set role authenticated'; end $$;
@@ -16,7 +17,11 @@ insert into households (wedding_id,name) values (:'w','Familia Uno') returning i
 insert into households (wedding_id,name) values (:'w','Familia Dos') returning id as h2 \gset
 insert into guests (wedding_id,household_id,first_name,email,user_id) values (:'w',:'h1','Ana','g1@x','00000000-0000-0000-0000-00000000000b') returning id as g1 \gset
 insert into guests (wedding_id,household_id,first_name,is_child) values (:'w',:'h1','Nico',true) returning id as c1 \gset
+insert into guests (wedding_id,household_id,first_name,email,user_id) values (:'w',:'h1','Carla','carla@x','00000000-0000-0000-0000-00000000000f') returning id as c2 \gset
 insert into guests (wedding_id,household_id,first_name,email,user_id) values (:'w',:'h2','Beto','g2@x','00000000-0000-0000-0000-00000000000c') returning id as g2 \gset
+update households set leader_guest_id = :'g1' where id = :'h1';
+\echo '--- OWNER: leader from another party (expect leader must be a member)'
+update households set leader_guest_id = :'g2' where id = :'h1';
 insert into events (wedding_id,title,visible_to_guests) values (:'w','Ceremonia',true),(:'w','Prueba de menú (privado)',false);
 insert into budget_categories (wedding_id,name,planned_cents) values (:'w','Catering',1500000) returning id as cat \gset
 insert into expenses (wedding_id,category_id,description,amount_cents) values (:'w',:'cat','Menú',1200000) returning id as exp \gset
@@ -41,9 +46,17 @@ insert into households (wedding_id,name) values (:'w','intruso');
 insert into guests (wedding_id,household_id,first_name) values (:'w2',:'h1','x');
 reset role;
 
--- Guest 1
+-- Guest 1 (Ana): leader of Familia Uno
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000b');
-\echo '--- G1: weddings (1), events (1 visible only), guests (2: Ana+Nico), households (1)'
+\echo '--- G1 BEFORE TERMS: weddings 1, guests (only Ana), events 0, households 0'
+select count(*) as weddings from weddings;
+select first_name from guests order by 1;
+select count(*) as events from events;
+select count(*) as households from households;
+\echo '--- G1 BEFORE TERMS: rsvp self (expect guest not found)'
+select submit_rsvp(:'g1','attending',null);
+select accept_terms('2026-11-30');
+\echo '--- G1 AFTER TERMS: weddings 1, events (Ceremonia only), guests (Ana, Carla, Nico), households 1'
 select count(*) as weddings from weddings;
 select title from events;
 select first_name from guests order by 1;
@@ -52,10 +65,12 @@ select name from households;
 select (select count(*) from budget_categories) bc,(select count(*) from expenses) ex,(select count(*) from payments) pa,(select count(*) from tasks) ta,(select count(*) from wedding_members) wm,(select count(*) from budget_summary) bs;
 \echo '--- G1: direct update of own guest row (expect 0 rows updated)'
 update guests set first_name='hack' where id=:'g1';
-\echo '--- G1: rsvp self and child (ok)'
+\echo '--- G1: direct update of household leader (expect 0 rows)'
+update households set leader_guest_id = null where id = :'h1';
+\echo '--- G1 (leader): rsvp self and child (ok)'
 select submit_rsvp(:'g1','attending','vegetariana');
 select submit_rsvp(:'c1','attending',null);
-\echo '--- G1: rsvp for other household (expect guest not found)'
+\echo '--- G1: rsvp for other party (expect guest not found)'
 select submit_rsvp(:'g2','declined',null);
 \echo '--- G1: create wedding (expect guests cannot create)'
 select create_wedding('mía');
@@ -64,6 +79,31 @@ update weddings set name='hack';
 \echo '--- G1: insert event (expect RLS error)'
 insert into events (wedding_id,title,visible_to_guests) values (:'w','fake',true);
 reset role;
+
+-- Carla: same party, not leader
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000f');
+select accept_terms('2026-11-30');
+\echo '--- CARLA (not leader): guests (only Carla), events 1'
+select first_name from guests order by 1;
+select count(*) as events from events;
+\echo '--- CARLA: rsvp for Nico (expect guest not found)'
+select submit_rsvp(:'c1','declined',null);
+\echo '--- CARLA: rsvp self (ok)'
+select submit_rsvp(:'c2','declined',null);
+reset role;
+
+-- Beto: party without leader
+select pg_temp.as_user('00000000-0000-0000-0000-00000000000c');
+select accept_terms('2026-11-30');
+\echo '--- BETO (no leader): guests (only Beto)'
+select first_name from guests order by 1;
+reset role;
+
+-- Leader moved to another party loses leadership
+\echo '--- move Ana to Familia Dos: leader of Familia Uno cleared (expect null)'
+update guests set household_id = :'h2' where id = :'g1';
+select leader_guest_id from households where id = :'h1';
+update guests set household_id = :'h1' where id = :'g1';
 
 -- Outsider
 select pg_temp.as_user('00000000-0000-0000-0000-00000000000d');
@@ -79,4 +119,4 @@ select create_wedding('anon');
 reset role;
 
 \echo '--- final guest state (as superuser)'
-select first_name, rsvp_status, dietary_notes, rsvp_responded_at is not null responded from guests order by 1;
+select first_name, rsvp_status, dietary_notes, rsvp_responded_at is not null responded, terms_version from guests order by 1;

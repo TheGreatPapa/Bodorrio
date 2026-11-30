@@ -22,11 +22,18 @@ const guestEventsQuery = (weddingId: string) =>
       ),
   })
 
+// RLS returns the whole party to its leader and only their own row to
+// everyone else, so the same query serves both.
 const householdQuery = (householdId: string) =>
   queryOptions({
     queryKey: ['guest', householdId, 'household'],
-    queryFn: async () =>
-      unwrap(await supabase.from('guests').select('*').eq('household_id', householdId).order('created_at')),
+    queryFn: async () => {
+      const [party, members] = await Promise.all([
+        supabase.from('households').select('name, leader_guest_id').eq('id', householdId).single(),
+        supabase.from('guests').select('*').eq('household_id', householdId).order('created_at'),
+      ])
+      return { party: unwrap(party), members: unwrap(members) }
+    },
   })
 
 export const Route = createFileRoute('/_invitado/mi-boda')({
@@ -43,6 +50,7 @@ function GuestHomePage() {
   const events = useQuery(guestEventsQuery(wedding.id))
   const household = useQuery(householdQuery(guest.household_id))
   const days = daysUntil(wedding.wedding_date)
+  const isLeader = household.data?.party.leader_guest_id === guest.id
 
   return (
     <section className="stack">
@@ -55,9 +63,14 @@ function GuestHomePage() {
         </p>
       </header>
 
-      <h2>¿Venís?</h2>
+      <h2>{isLeader ? `¿Venís? · ${household.data?.party.name}` : '¿Vienes?'}</h2>
+      {isLeader && (
+        <p className="muted small">
+          Eres la persona responsable de este grupo: puedes responder por todos. Hazlo solo con su conocimiento.
+        </p>
+      )}
       <QueryState isPending={household.isPending} error={household.error}>
-        {household.data?.map((g) => <RsvpCard key={g.id} guest={g} />)}
+        {household.data?.members.map((g) => <RsvpCard key={g.id} guest={g} />)}
       </QueryState>
 
       <h2>Cuándo y dónde</h2>
