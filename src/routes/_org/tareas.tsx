@@ -3,7 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '../../lib/supabase'
 import { tasksQuery } from '../../lib/queries'
-import type { Task, TaskStatus } from '../../lib/database.types'
+import type { Task, TaskStatus } from '../../lib/models'
 import { daysUntil, formatDate } from '../../lib/format'
 import { MutationError, QueryState, confirmDelete } from '../../components/ui'
 

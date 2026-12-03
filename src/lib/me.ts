@@ -1,7 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { Session } from '@supabase/supabase-js'
 import { supabase, unwrap } from './supabase'
-import type { Guest, Wedding } from './database.types'
+import type { Guest, Wedding } from './models'
 
 /**
  * Who is using the app:

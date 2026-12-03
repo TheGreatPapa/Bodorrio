@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '../../lib/supabase'
-import type { WeddingEvent } from '../../lib/database.types'
+import type { WeddingEvent } from '../../lib/models'
 import { formatDateTime, fromDateTimeLocal, toDateTimeLocal } from '../../lib/format'
 import { MutationError, QueryState, confirmDelete } from '../../components/ui'
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase, unwrap } from '../../lib/supabase'
-import type { Guest, RsvpStatus } from '../../lib/database.types'
+import type { Guest, RsvpStatus } from '../../lib/models'
 import { daysUntil, formatDate, formatDateTime } from '../../lib/format'
 import { MutationError, QueryState } from '../../components/ui'
 
@@ -108,7 +108,7 @@ function RsvpCard({ guest }: { guest: Guest }) {
         await supabase.rpc('submit_rsvp', {
           p_guest_id: guest.id,
           p_status: status,
-          p_dietary_notes: dietary.trim() || null,
+          p_dietary_notes: dietary.trim() || undefined,
         }),
       ),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['guest', guest.household_id, 'household'] }),

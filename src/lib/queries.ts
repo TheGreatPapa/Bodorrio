@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
 import { supabase, unwrap } from './supabase'
+import type { BudgetSummary } from './models'
 
 // Queries shared by more than one page. Keys start with the area and the
 // wedding id so a page can invalidate everything it owns at once.
@@ -8,7 +9,9 @@ export const budgetSummaryQuery = (weddingId: string) =>
   queryOptions({
     queryKey: ['budget', weddingId, 'summary'],
     queryFn: async () =>
-      unwrap(await supabase.from('budget_summary').select('*').eq('wedding_id', weddingId).order('name')),
+      unwrap(
+        await supabase.from('budget_summary').select('*').eq('wedding_id', weddingId).order('name'),
+      ) as BudgetSummary[],
   })
 
 export const tasksQuery = (weddingId: string) =>

@@ -84,8 +84,12 @@ redirige todas las rutas a `index.html` (necesario en una SPA).
 
 - `npm run typecheck` — comprobación de tipos.
 - `npm run db:types` — regenera `src/lib/database.types.ts` desde el proyecto
-  enlazado. Ahora mismo ese archivo está escrito a mano: regenéralo en cuanto
-  enlaces el proyecto y cada vez que cambies el esquema.
+  (necesita `npx supabase login`). Hazlo cada vez que cambies el esquema. Los
+  tipos que usa la app están en `src/lib/models.ts`.
+- `db-tests/rls_assert.sql` — las mismas comprobaciones en SQL autoverificable;
+  se puede ejecutar en el editor SQL de Supabase (todo va en una transacción
+  que se deshace, no deja datos). Si todo va bien devuelve
+  `ALL ACCESS TESTS PASSED`; si no, el error dice qué regla falla.
 - `db-tests/run.sh` — aplica las migraciones en un Postgres local (sobre una
   imitación mínima del esquema `auth` de Supabase) y comprueba las reglas de
   acceso como organizador, invitado, desconocido y anónimo. Los `ERROR` de la

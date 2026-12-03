@@ -19,7 +19,7 @@ function NewWeddingPage() {
   const navigate = useNavigate()
   const create = useMutation({
     mutationFn: async () =>
-      unwrap(await supabase.rpc('create_wedding', { p_name: name.trim(), p_wedding_date: date || null })),
+      unwrap(await supabase.rpc('create_wedding', { p_name: name.trim(), p_wedding_date: date || undefined })),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: meQuery.queryKey })
       await navigate({ to: '/' })
