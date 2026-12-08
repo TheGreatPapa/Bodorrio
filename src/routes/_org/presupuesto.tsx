@@ -137,7 +137,7 @@ function CategoryForm({ weddingId, onDone }: { weddingId: string; onDone: () => 
       }}
     >
       <input required placeholder="Categoría (p. ej. Catering)" value={name} onChange={(e) => setName(e.target.value)} />
-      <input inputMode="decimal" placeholder="Previsto (€)" value={planned} onChange={(e) => setPlanned(e.target.value)} />
+      <input inputMode="decimal" placeholder="Previsto ($)" value={planned} onChange={(e) => setPlanned(e.target.value)} />
       <button type="submit" disabled={add.isPending}>Añadir</button>
       <MutationError error={add.error} />
     </form>
@@ -222,7 +222,7 @@ function ExpenseForm({
       </select>
       <input required placeholder="Concepto" value={form.description} onChange={set('description')} />
       <input placeholder="Proveedor" value={form.vendor} onChange={set('vendor')} />
-      <input required inputMode="decimal" placeholder="Importe total (€)" value={form.amount} onChange={set('amount')} />
+      <input required inputMode="decimal" placeholder="Importe total ($)" value={form.amount} onChange={set('amount')} />
       <label className="inline">
         Vence <input type="date" value={form.due_date} onChange={set('due_date')} />
       </label>
@@ -309,7 +309,7 @@ function ExpenseCard({
           pay.mutate()
         }}
       >
-        <input inputMode="decimal" placeholder="Registrar pago (€)" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <input inputMode="decimal" placeholder="Registrar pago ($)" value={amount} onChange={(e) => setAmount(e.target.value)} />
         <input type="date" required value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
         <button type="submit" className="secondary" disabled={pay.isPending}>
           Pagar

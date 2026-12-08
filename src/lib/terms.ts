@@ -3,7 +3,7 @@
 //
 // Changing the text materially? Bump TERMS_VERSION: every guest will be asked
 // to accept again on their next visit.
-export const TERMS_VERSION = '2026-11-30'
+export const TERMS_VERSION = '2026-12-08'
 
 /** Who guests write to about their data. Fill in before going live. */
 export const ORGANISER_CONTACT = 'el correo de contacto de los novios'
@@ -39,6 +39,7 @@ export function termsSections(weddingName: string): TermsSection[] {
       body: [
         'Solo los organizadores. Ningún otro invitado puede ver tus datos.',
         'La aplicación funciona con servicios de terceros que tratan los datos por cuenta de los organizadores: Supabase (base de datos y cuentas), Vercel (alojamiento de la web) y Resend (envío de correos).',
+        'Los datos se guardan en servidores ubicados en Estados Unidos.',
       ],
     },
     {

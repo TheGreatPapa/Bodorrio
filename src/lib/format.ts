@@ -1,22 +1,21 @@
-const LOCALE = 'es-ES'
+const LOCALE = 'es-MX'
 
-export function formatMoney(cents: number, currency = 'EUR'): string {
+export function formatMoney(cents: number, currency = 'MXN'): string {
   return new Intl.NumberFormat(LOCALE, { style: 'currency', currency }).format(cents / 100)
 }
 
 /**
- * Parses what a person types ("1.234,56", "1234.5", "1234") into integer
- * cents. Returns null when it is not a valid non-negative amount.
+ * Parses what a person types in Mexican format ("$1,234.56", "1234.5",
+ * "1,500") into integer cents: comma = thousands, dot = decimals. Returns null
+ * when it is not a valid non-negative amount.
  */
 export function parseMoneyToCents(input: string): number | null {
-  let s = input.trim().replace(/\s|€/g, '')
+  let s = input.trim().replace(/\s|\$|MXN/gi, '')
   if (!s) return null
   if (s.includes(',')) {
-    // Spanish format: dots are thousands separators, comma is decimal.
-    s = s.replace(/\./g, '').replace(',', '.')
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
-    // "1.234" or "12.345.678" without decimals: dots are thousands.
-    s = s.replace(/\./g, '')
+    // Commas are only valid as thousands separators in groups of three.
+    if (!/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s)) return null
+    s = s.replace(/,/g, '')
   }
   if (!/^\d+(\.\d{1,2})?$/.test(s)) return null
   const [whole, frac = ''] = s.split('.')

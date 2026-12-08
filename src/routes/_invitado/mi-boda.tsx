@@ -63,7 +63,7 @@ function GuestHomePage() {
         </p>
       </header>
 
-      <h2>{isLeader ? `¿Venís? · ${household.data?.party.name}` : '¿Vienes?'}</h2>
+      <h2>{isLeader ? `¿Vienen? · ${household.data?.party.name}` : '¿Vienes?'}</h2>
       {isLeader && (
         <p className="muted small">
           Eres la persona responsable de este grupo: puedes responder por todos. Hazlo solo con su conocimiento.

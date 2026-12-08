@@ -28,7 +28,7 @@ function NewWeddingPage() {
 
   return (
     <main className="centered narrow">
-      <h1>Crea vuestra boda</h1>
+      <h1>Crea su boda</h1>
       <form
         className="stack"
         onSubmit={(e) => {

@@ -59,7 +59,7 @@ adelante sin migrar datos.
    Las cuentas solo existen por invitación.
 4. *Authentication → URL Configuration*: pon la URL de Vercel como Site URL y
    añade `https://TU-DOMINIO/bienvenida` y `https://TU-DOMINIO/acceso` a Redirect URLs.
-5. Crea vuestra cuenta de organizadores en *Authentication → Users → Add user*.
+5. Crea las cuentas de los organizadores en *Authentication → Users → Add user*.
 6. Despliega la Edge Function y su secreto:
    ```bash
    npx supabase secrets set SITE_URL=https://TU-DOMINIO
